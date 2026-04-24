@@ -1,0 +1,46 @@
+export const provinces = [
+  "Western",
+  "Central",
+  "Southern",
+  "Northern",
+  "Eastern",
+  "North Western",
+  "North Central",
+  "Uva",
+  "Sabaragamuwa",
+];
+
+export const districts = {
+  Western: ["Colombo", "Gampaha", "Kalutara"],
+  Central: ["Kandy", "Matale", "Nuwara Eliya"],
+  Southern: ["Galle", "Matara", "Hambantota"],
+  Northern: ["Jaffna", "Kilinochchi", "Mannar", "Mullaitivu", "Vavuniya"],
+  Eastern: ["Trincomalee", "Batticaloa", "Ampara"],
+  "North Western": ["Kurunegala", "Puttalam"],
+  "North Central": ["Anuradhapura", "Polonnaruwa"],
+  Uva: ["Badulla", "Monaragala"],
+  Sabaragamuwa: ["Ratnapura", "Kegalle"],
+};
+
+export const policeStations = [
+  { name: "Pettah Police Station", province: "Western", district: "Colombo" },
+  { name: "Fort Police Station", province: "Western", district: "Colombo" },
+  { name: "Kotahena Police Station", province: "Western", district: "Colombo" },
+  { name: "Negombo Police Station", province: "Western", district: "Gampaha" },
+  { name: "Gampaha Police Station", province: "Western", district: "Gampaha" },
+  { name: "Kalutara Police Station", province: "Western", district: "Kalutara" },
+  { name: "Kandy Police Station", province: "Central", district: "Kandy" },
+  { name: "Matale Police Station", province: "Central", district: "Matale" },
+  { name: "Nuwara Eliya Police Station", province: "Central", district: "Nuwara Eliya" },
+  { name: "Galle Police Station", province: "Southern", district: "Galle" },
+  { name: "Matara Police Station", province: "Southern", district: "Matara" },
+  { name: "Hambantota Police Station", province: "Southern", district: "Hambantota" },
+  { name: "Jaffna Police Station", province: "Northern", district: "Jaffna" },
+  { name: "Vavuniya Police Station", province: "Northern", district: "Vavuniya" },
+  { name: "Mannar Police Station", province: "Northern", district: "Mannar" },
+  { name: "Trincomalee Police Station", province: "Eastern", district: "Trincomalee" },
+  { name: "Batticaloa Police Station", province: "Eastern", district: "Batticaloa" },
+  { name: "Ampara Police Station", province: "Eastern", district: "Ampara" },
+  { name: "Kurunegala Police Station", province: "North Western", district: "Kurunegala" },
+  { name: "Puttalam Police Station", province: "North Western", district: "Puttalam" },
+];
