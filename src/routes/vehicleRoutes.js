@@ -87,6 +87,8 @@ const escapeRegex = (text) => {
  *     responses:
  *       200:
  *         description: List of vehicles returned
+ *       400:
+ *         description: Invalid query parameter
  *       403:
  *         description: Access denied
  */
@@ -118,14 +120,13 @@ const escapeRegex = (text) => {
  * @swagger
  * /api/vehicles/available:
  *   get:
- *     summary: Get unique vehicles available in a province/district, optionally within a date range
+ *     summary: Get unique vehicles available in logs using any combination of province, district, from, and to
  *     tags: [Vehicles]
  *     security:
  *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: province
- *         required: true
  *         schema:
  *           type: string
  *       - in: query
@@ -146,7 +147,7 @@ const escapeRegex = (text) => {
  *       200:
  *         description: Matching vehicles returned
  *       400:
- *         description: Missing or invalid query parameters
+ *         description: Invalid query parameters
  */
 
 /**
@@ -231,65 +232,73 @@ router.get("/search", protect, authorizeRoles("ADMIN", "POLICE"), async (req, re
 });
 
 /**
- * Get unique vehicles that appeared in a province/district,
- * optionally during a time range
+ * Get unique vehicles that appeared in logs using any combination
+ * of province, district, from, and to
  *
  * Examples:
+ * GET /api/vehicles/available
+ * GET /api/vehicles/available?province=Western
+ * GET /api/vehicles/available?district=Colombo
  * GET /api/vehicles/available?province=Western&district=Colombo
- * GET /api/vehicles/available?province=Western&district=Colombo&from=2026-04-01&to=2026-04-02
+ * GET /api/vehicles/available?from=2026-04-24
+ * GET /api/vehicles/available?to=2026-04-24
+ * GET /api/vehicles/available?from=2026-04-24&to=2026-04-24
+ * GET /api/vehicles/available?province=Western&from=2026-04-24
+ * GET /api/vehicles/available?district=Colombo&to=2026-04-24
+ * GET /api/vehicles/available?province=Western&district=Colombo&from=2026-04-24
+ * GET /api/vehicles/available?province=Western&district=Colombo&to=2026-04-24
+ * GET /api/vehicles/available?province=Western&district=Colombo&from=2026-04-24&to=2026-04-24
  */
 router.get("/available", protect, authorizeRoles("ADMIN", "POLICE"), async (req, res) => {
   try {
     const { province, district, from, to } = req.query;
 
-    if (!province) {
-      return res.status(400).json({
-        error: "province query parameter is required",
-      });
-    }
+    const logFilter = {};
 
-    const logFilter = {
-      province: province.trim(),
-    };
+    if (province) {
+      logFilter.province = province.trim();
+    }
 
     if (district) {
       logFilter.district = district.trim();
     }
 
-    if ((from && !to) || (!from && to)) {
-      return res.status(400).json({
-        error: "Both from and to must be provided together if using a date range",
-      });
-    }
+    if (from || to) {
+      logFilter.timestamp = {};
 
-    if (from && to) {
-      const fromDate = new Date(from);
-      const toDate = new Date(to);
-
-      if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
-        return res.status(400).json({
-          error: "Invalid from/to date format",
-        });
+      if (from) {
+        const fromDate = new Date(from);
+        if (isNaN(fromDate.getTime())) {
+          return res.status(400).json({
+            error: "Invalid from date format",
+          });
+        }
+        logFilter.timestamp.$gte = fromDate;
       }
 
-      // Include the full 'to' date
-      toDate.setHours(23, 59, 59, 999);
+      if (to) {
+        const toDate = new Date(to);
+        if (isNaN(toDate.getTime())) {
+          return res.status(400).json({
+            error: "Invalid to date format",
+          });
+        }
 
-      logFilter.timestamp = {
-        $gte: fromDate,
-        $lte: toDate,
-      };
+        // include full 'to' day
+        toDate.setHours(23, 59, 59, 999);
+        logFilter.timestamp.$lte = toDate;
+      }
     }
 
     const uniqueVehicleIds = await LocationLog.distinct("vehicleId", logFilter);
 
     const vehicles = await Vehicle.find({
       _id: { $in: uniqueVehicleIds },
-    });
+    }).sort({ registrationNumber: 1 });
 
     res.json({
-      province: province.trim(),
-      district: district ? district.trim() : null,
+      province: province || null,
+      district: district || null,
       from: from || null,
       to: to || null,
       count: vehicles.length,
@@ -346,7 +355,7 @@ router.get("/", protect, authorizeRoles("ADMIN", "POLICE"), async (req, res) => 
       };
     }
 
-    const vehicles = await Vehicle.find(filter);
+    const vehicles = await Vehicle.find(filter).sort({ registrationNumber: 1 });
     res.json(vehicles);
   } catch (error) {
     res.status(500).json({ error: error.message });
