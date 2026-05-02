@@ -70,10 +70,12 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import protect from "../middleware/authMiddleware.js";
+import authorizeRoles from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
-router.post("/register", async (req, res) => {
+router.post("/register", protect, authorizeRoles("ADMIN"), async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
